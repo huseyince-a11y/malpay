@@ -250,6 +250,27 @@ body{background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);color:var(--t
 [data-theme="dark"] .spiral-info{background:rgba(148,163,184,0.08);}
 [data-theme="dark"] .gauges-scroll::-webkit-scrollbar-thumb{background:#334155;}
 
+/* ===== Elle kayıt formu ===== */
+.manual-box{background:var(--card-bg);border:1px solid var(--border);border-radius:24px;padding:24px;margin-bottom:20px;box-shadow:0 10px 30px -10px rgba(0,0,0,0.05);}
+.manual-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;}
+.m-inp{padding:12px 14px;font-size:14px;font-weight:600;border:2px solid var(--border);border-radius:12px;background:var(--th-bg);color:var(--text-dark);outline:none;transition:all 0.3s;width:100%;font-family:'Inter',sans-serif;}
+.m-inp:focus{border-color:var(--primary);background:var(--card-bg);box-shadow:0 0 0 4px rgba(59,130,246,0.1);}
+.m-lbl{font-size:11px;font-weight:800;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:6px;display:block;}
+#m-msg{margin-top:10px;font-size:13px;font-weight:700;}
+
+/* ===== Yazdırma / PDF ===== */
+@media print{
+  body{background:#fff !important;}
+  .app{max-width:100%;padding:0;}
+  .topbar{position:static;box-shadow:none;background:#fff;border:none;padding:0 0 16px;}
+  .icon-btn,.tabs,.status-bar,.btn,.search-inp,.upload-zone,.spiral-info,.howto-box,#rules-box,.divider{display:none !important;}
+  .pane{display:none !important;}
+  .pane.on{display:block !important;}
+  .net-box,.chart-box,.fcard,.tbl-wrap,.gauge-card,.metric-card,.spiral-wrap,.alert-box,.manual-box{box-shadow:none !important;border:1px solid #e2e8f0 !important;break-inside:avoid;}
+  .gauges-scroll{flex-wrap:wrap;overflow:visible;}
+  .fcard:hover,.gauge-card:hover{transform:none;}
+}
+
 /* ===== Mobil uyum ===== */
 @media (max-width: 640px){
   .app{padding:16px 12px;}
@@ -286,6 +307,7 @@ window.go=go;
     <div class="topbar-right">
       <span class="topbar-date" id="todayLbl"></span>
       <button class="icon-btn" id="exportBtn" title="Excel raporu indir" onclick="window.exportXlsx()">⬇️</button>
+      <button class="icon-btn" id="printBtn" title="Yazdır / PDF kaydet" onclick="window.print()">🖨️</button>
       <button class="icon-btn" id="themeBtn" title="Açık / koyu tema" onclick="window.toggleTheme()">🌙</button>
     </div>
   </div>
@@ -361,6 +383,15 @@ window.go=go;
   <!-- GRAFİK -->
   <div class="pane" id="pane-grafik">
     <div class="chart-box" style="margin-bottom:16px">
+      <div class="chart-box-title">Aylık trend — fatura, tahsilat ve net değişim</div>
+      <div class="legend">
+        <span class="legend-item"><span class="dot" style="background:#3b82f6"></span>Fatura (satış)</span>
+        <span class="legend-item"><span class="dot" style="background:#10b981"></span>Tahsilat</span>
+        <span class="legend-item"><span class="dot" style="background:#94a3b8"></span>Net değişim (+ alacak arttı)</span>
+      </div>
+      <div style="position:relative;height:260px"><canvas id="c-g0"></canvas></div>
+    </div>
+    <div class="chart-box" style="margin-bottom:16px">
       <div class="chart-box-title">Bayi bazında fatura vs tahsilat</div>
       <div class="legend" id="leg-g1"></div>
       <div style="position:relative;height:260px"><canvas id="c-g1"></canvas></div>
@@ -419,6 +450,48 @@ window.go=go;
       <p id="lbl-b">📂 Excel dosyaları seç veya buraya sürükle</p>
       <div class="hint">3 adet satıcı xlsx — tümünü aynı anda seçin veya sürükleyip bırakın</div>
       <input type="file" id="f-b" accept=".xlsx,.xls" multiple onchange="window.loadFile(event,'borc')">
+    </div>
+    <hr class="divider">
+    <div class="sec-title">Elle kayıt ekle</div>
+    <div class="manual-box">
+      <div class="manual-grid">
+        <div>
+          <label class="m-lbl" for="m-tip">Taraf</label>
+          <select class="m-inp" id="m-tip" onchange="window.updateManualFirms()">
+            <option value="alacak">Alıcı (alacak)</option>
+            <option value="borc">Satıcı (borç)</option>
+          </select>
+        </div>
+        <div>
+          <label class="m-lbl" for="m-firma">Firma</label>
+          <select class="m-inp" id="m-firma" onchange="window.toggleYeniFirma()"></select>
+        </div>
+        <div id="m-yeni-wrap" style="display:none">
+          <label class="m-lbl" for="m-yeni">Yeni firma adı</label>
+          <input class="m-inp" id="m-yeni" placeholder="Firma adı">
+        </div>
+        <div>
+          <label class="m-lbl" for="m-tur">İşlem</label>
+          <select class="m-inp" id="m-tur">
+            <option value="fatura">Fatura</option>
+            <option value="odeme">Tahsilat / Ödeme</option>
+          </select>
+        </div>
+        <div>
+          <label class="m-lbl" for="m-tarih">Tarih</label>
+          <input class="m-inp" id="m-tarih" type="date">
+        </div>
+        <div>
+          <label class="m-lbl" for="m-tutar">Tutar (₺)</label>
+          <input class="m-inp" id="m-tutar" type="number" min="0" step="0.01" placeholder="0,00">
+        </div>
+        <div>
+          <label class="m-lbl" for="m-desc">Açıklama</label>
+          <input class="m-inp" id="m-desc" placeholder="Opsiyonel">
+        </div>
+      </div>
+      <button class="btn" style="margin-top:14px" onclick="window.addManual()">➕ Kaydı ekle ve hesapla</button>
+      <div id="m-msg"></div>
     </div>
     <hr class="divider">
     <div class="sec-title">Firma kuralları: vade ve kâr marjı</div>
@@ -699,6 +772,72 @@ function exportXlsx(){
   XLSX.writeFile(wb, 'finansal_rapor_' + new Date().toISOString().slice(0,10) + '.xlsx');
 }
 
+// === Elle kayıt girişi ===
+function updateManualFirms(){
+  const tip = document.getElementById('m-tip').value;
+  const sel = document.getElementById('m-firma');
+  const firms = Object.entries(S.raw[tip]);
+  sel.innerHTML = firms.map(([k,f]) => `<option value="${k}">${escHtml(f.name)}</option>`).join('')
+    + '<option value="__new">➕ Yeni firma…</option>';
+  // İşlem etiketleri tarafa göre
+  const tur = document.getElementById('m-tur');
+  tur.options[0].textContent = tip === 'alacak' ? 'Fatura (satış)' : 'Alım faturası';
+  tur.options[1].textContent = tip === 'alacak' ? 'Tahsilat' : 'Ödeme';
+  toggleYeniFirma();
+}
+function toggleYeniFirma(){
+  const isNew = document.getElementById('m-firma').value === '__new';
+  document.getElementById('m-yeni-wrap').style.display = isNew ? '' : 'none';
+}
+function mMsg(txt, ok){
+  const el = document.getElementById('m-msg');
+  el.textContent = txt;
+  el.style.color = ok ? 'var(--success)' : 'var(--danger)';
+}
+function addManual(){
+  const tip = document.getElementById('m-tip').value;
+  let key = document.getElementById('m-firma').value;
+  const tarihStr = document.getElementById('m-tarih').value;
+  const tutar = parseFloat(document.getElementById('m-tutar').value);
+  const tur = document.getElementById('m-tur').value;
+  const desc = document.getElementById('m-desc').value.trim() || 'Elle giriş';
+
+  if(!tarihStr){ mMsg('Tarih seçin.', false); return; }
+  if(!(tutar > 0)){ mMsg('Geçerli bir tutar girin.', false); return; }
+  const p = tarihStr.split('-');
+  const tarih = new Date(+p[0], +p[1]-1, +p[2]);
+
+  if(key === '__new' || !key){
+    const name = document.getElementById('m-yeni').value.trim();
+    if(!name){ mMsg('Yeni firma adı girin.', false); return; }
+    let i = Object.keys(S.raw[tip]).length;
+    while(S.raw[tip]['f_'+i+'_'+tip]) i++;
+    key = 'f_'+i+'_'+tip;
+    S.raw[tip][key] = { name, fullName: name, sn: key, txs: [] };
+    if(S.rules[key] === undefined) S.rules[key] = {vade: 30, kar: 10};
+  }
+
+  const isFat = tur === 'fatura';
+  // alacak: fatura→borç sütunu, tahsilat→alacak sütunu; borç tarafında tersi
+  const tx = tip === 'alacak'
+    ? {d: tarih, b: isFat ? tutar : 0, a: isFat ? 0 : tutar, desc}
+    : {d: tarih, b: isFat ? 0 : tutar, a: isFat ? tutar : 0, desc};
+  S.raw[tip][key].txs.push(tx);
+
+  const total = Object.keys(S.raw[tip]).length;
+  const pill = document.getElementById('pill-' + tip);
+  pill.textContent = (tip==='alacak' ? 'Alıcı' : 'Satıcı') + ': ' + total + ' firma';
+  pill.classList.add('ok');
+
+  renderRules();
+  calc();
+  document.getElementById('m-tutar').value = '';
+  document.getElementById('m-desc').value = '';
+  document.getElementById('m-firma').value = key;
+  toggleYeniFirma();
+  mMsg('✓ Kayıt eklendi: ' + S.raw[tip][key].name + ' — ' + T(tutar), true);
+}
+
 // === Tema değiştirici ===
 function isDark(){ return document.documentElement.dataset.theme === 'dark'; }
 function toggleTheme(){
@@ -852,6 +991,7 @@ function calc(){
 }
 
 function renderRules(){
+  if(typeof updateManualFirms === 'function') updateManualFirms();
   const all = {...S.raw.alacak, ...S.raw.borc};
   const c = document.getElementById('rules-box');
   if(!Object.keys(all).length){ c.innerHTML='<div class="empty" style="padding:14px">Firma yüklenince buraya gelir</div>'; return; }
@@ -1712,6 +1852,31 @@ function renderCharts(){
   const totA = ar.reduce((s,r)=>s+r.total,0);
   const totB = br.reduce((s,r)=>s+r.total,0);
 
+  dc('c-g0');
+  if(ar.length && MONTHS.length){
+    const fat = MONTHS.map(m=>Math.round(ar.reduce((s,r)=>s+(r.inv_m[m]||0),0)));
+    const tah = MONTHS.map(m=>Math.round(ar.reduce((s,r)=>s+(r.pay_m[m]||0),0)));
+    const net = MONTHS.map((_,i)=>fat[i]-tah[i]);
+    charts['c-g0']=new Chart(document.getElementById('c-g0'),{
+      data:{labels:MONTHS.map(mlbl),datasets:[
+        {type:'bar',label:'Net değişim',data:net,
+         backgroundColor:net.map(v=>v>=0?'rgba(148,163,184,0.35)':'rgba(239,68,68,0.35)'),borderRadius:4,order:3},
+        {type:'line',label:'Fatura',data:fat,borderColor:'#3b82f6',backgroundColor:'rgba(59,130,246,0.08)',
+         fill:true,tension:0.35,borderWidth:2.5,pointRadius:3,pointBackgroundColor:'#3b82f6',order:1},
+        {type:'line',label:'Tahsilat',data:tah,borderColor:'#10b981',backgroundColor:'rgba(16,185,129,0.08)',
+         fill:true,tension:0.35,borderWidth:2.5,pointRadius:3,pointBackgroundColor:'#10b981',order:2}
+      ]},
+      options:{responsive:true,maintainAspectRatio:false,
+        scales:{
+          x:{ticks:{color:textC,font:{family:'Inter'}},grid:{display:false}},
+          y:{ticks:{color:textC,font:{family:'Inter'},callback:v=>T(v)},grid:{color:gridC}}
+        },
+        plugins:{legend:{display:false},
+          tooltip:{callbacks:{label:ctx=>ctx.dataset.label+': '+T(ctx.raw)}}}
+      }
+    });
+  }
+
   dc('c-g1');
   if(ar.length){
     const labels   = ar.map(r=>r.name);
@@ -1841,7 +2006,11 @@ function resetAll(){
   pillS.style.display = 'none'; pillS.classList.remove('ok');
   document.getElementById('search-alacak').value = '';
   document.getElementById('search-borc').value = '';
-  ['c-g1','c-g2','c-g3','c-g4'].forEach(dc);
+  ['c-g0','c-g1','c-g2','c-g3','c-g4'].forEach(dc);
+  document.getElementById('m-msg').textContent = '';
+  document.getElementById('m-tutar').value = '';
+  document.getElementById('m-desc').value = '';
+  document.getElementById('m-yeni').value = '';
   document.getElementById('lbl-a').textContent = '📂 Excel dosyaları seç veya buraya sürükle';
   document.getElementById('lbl-b').textContent = '📂 Excel dosyaları seç veya buraya sürükle';
   document.getElementById('f-a').value = '';
@@ -1872,11 +2041,16 @@ window.renderRules = renderRules;
 window.exportXlsx = exportXlsx;
 window.toggleTheme = toggleTheme;
 window.filterList = filterList;
+window.updateManualFirms = updateManualFirms;
+window.toggleYeniFirma = toggleYeniFirma;
+window.addManual = addManual;
 
 // === Başlangıç ===
 bindDrop('zone-a', 'alacak');
 bindDrop('zone-b', 'borc');
 document.getElementById('themeBtn').textContent = isDark() ? '☀️' : '🌙';
+document.getElementById('m-tarih').value = new Date().toISOString().slice(0,10);
+updateManualFirms();
 
 // Kayıtlı veri varsa geri yükle ve hesapla
 if(restoreState()){
