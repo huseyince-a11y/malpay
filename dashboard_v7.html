@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Finansal Kontrol Paneli | Premium</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📊</text></svg>">
+<meta name="theme-color" content="#3b82f6">
+<script>try{if(localStorage.getItem('fkp7_theme')==='dark')document.documentElement.dataset.theme='dark';}catch(e){}</script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
@@ -18,11 +21,25 @@
   --warning: #f59e0b;
   --danger: #ef4444;
   --border: #e2e8f0;
+  --th-bg: #f8fafc;
+  --row-line: #f1f5f9;
+}
+[data-theme="dark"] {
+  --bg-main: #0b1220;
+  --text-dark: #e2e8f0;
+  --text-muted: #94a3b8;
+  --card-bg: #151e31;
+  --border: #2a3752;
+  --th-bg: #111a2c;
+  --row-line: #1e293b;
 }
 *{box-sizing:border-box;margin:0;padding:0;font-family:'Inter', sans-serif;}
 body{background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);color:var(--text-dark);min-height:100vh;line-height:1.6;}
 .app{max-width:1120px;margin:0 auto;padding:40px 20px;}
-.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:30px;background:rgba(255,255,255,0.7);backdrop-filter:blur(12px);padding:16px 24px;border-radius:20px;border:1px solid rgba(255,255,255,0.5);box-shadow:0 10px 30px -10px rgba(0,0,0,0.05);}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:30px;background:rgba(255,255,255,0.7);backdrop-filter:blur(12px);padding:16px 24px;border-radius:20px;border:1px solid rgba(255,255,255,0.5);box-shadow:0 10px 30px -10px rgba(0,0,0,0.05);position:sticky;top:12px;z-index:50;}
+.topbar-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.icon-btn{width:40px;height:40px;border-radius:14px;border:1px solid var(--border);background:var(--card-bg);cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:all 0.2s;box-shadow:0 2px 10px rgba(0,0,0,0.03);}
+.icon-btn:hover{transform:translateY(-2px);border-color:var(--primary);box-shadow:0 6px 15px rgba(59,130,246,0.15);}
 .topbar h1{font-size:24px;font-weight:800;letter-spacing:-0.5px;background:linear-gradient(90deg, #0f172a, #334155);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
 .topbar-date{font-size:14px;color:var(--text-muted);background:var(--card-bg);padding:8px 16px;border-radius:30px;font-weight:600;box-shadow:0 2px 10px rgba(0,0,0,0.03);}
 .status-bar{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:30px;}
@@ -168,6 +185,82 @@ body{background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);color:var(--t
 .spiral-canvas-box { display: flex; justify-content: center; align-items: center; padding: 20px 0; }
 .spiral-legend-box { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; font-size: 12px; color: var(--text-muted); margin-top: 12px; }
 .spiral-info { background: #f8fafc; border-radius: 12px; padding: 12px 16px; font-size: 13px; color: var(--text-muted); margin-top: 12px; line-height: 1.6; }
+
+/* Özet tablosu (sınıf tabanlı — tema uyumlu) */
+.oz-thead{background:var(--th-bg);}
+.oz-th{padding:12px 16px;text-align:right;font-size:12px;font-weight:700;color:var(--text-muted);border-bottom:1px solid var(--border);text-transform:uppercase;}
+.oz-th.l{text-align:left;}
+.oz-td{padding:14px 16px;text-align:right;}
+.oz-td.l{text-align:left;}
+.oz-row{border-bottom:1px solid var(--row-line);}
+.oz-net{background:var(--th-bg);}
+
+/* Grafik açıklama kutuları */
+.howto-box{background:linear-gradient(to right,#fef3c7,#fed7aa);border:1px solid #fcd34d;border-radius:12px;padding:14px 18px;margin-bottom:16px;font-size:13px;color:#78350f;line-height:1.6;}
+.howto-box .hd{display:block;margin-bottom:6px;color:#7c2d12;font-weight:700;}
+.lg{border-left:3px solid;padding:10px 14px;border-radius:8px;font-size:12px;}
+.lg .t{font-weight:800;margin-bottom:2px;}
+.lg-g{background:#ecfdf5;border-color:#10b981;} .lg-g .t{color:#047857;} .lg-g .b{color:#065f46;}
+.lg-y{background:#fffbeb;border-color:#f59e0b;} .lg-y .t{color:#b45309;} .lg-y .b{color:#78350f;}
+.lg-r{background:#fef2f2;border-color:#ef4444;} .lg-r .t{color:#b91c1c;} .lg-r .b{color:#7f1d1d;}
+.fcost-head{font-size:11px;font-weight:800;color:#9a3412;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px;}
+.fcost-note{font-size:11px;color:#78350f;margin-top:6px;line-height:1.5;font-style:italic;}
+
+/* Arama kutusu */
+.search-inp{width:100%;padding:14px 18px;font-size:15px;font-weight:500;border:2px solid var(--border);border-radius:16px;background:var(--card-bg);color:var(--text-dark);outline:none;margin-bottom:16px;transition:all 0.3s;}
+.search-inp:focus{border-color:var(--primary);box-shadow:0 0 0 4px rgba(59,130,246,0.1);}
+.search-inp::placeholder{color:var(--text-muted);}
+
+/* Sürükle-bırak durumu */
+.upload-zone.drag{border-color:var(--primary);background:linear-gradient(to bottom,#eff6ff,#dbeafe);transform:scale(1.02);}
+
+/* ===== Karanlık tema ===== */
+[data-theme="dark"] body{background:linear-gradient(135deg,#0b1220 0%,#101a2e 100%);}
+[data-theme="dark"] .topbar{background:rgba(21,30,49,0.75);border-color:rgba(51,65,85,0.5);box-shadow:0 10px 30px -10px rgba(0,0,0,0.5);}
+[data-theme="dark"] .topbar h1{background:linear-gradient(90deg,#f1f5f9,#94a3b8);-webkit-background-clip:text;}
+[data-theme="dark"] .tabs{background:rgba(30,41,59,0.6);}
+[data-theme="dark"] .tab.on{background:#1e293b;}
+[data-theme="dark"] .net-box,[data-theme="dark"] .chart-box,[data-theme="dark"] .fcard,[data-theme="dark"] .tbl-wrap,[data-theme="dark"] .upload-zone,[data-theme="dark"] .rule-row,[data-theme="dark"] .gauge-card,[data-theme="dark"] .metric-card,[data-theme="dark"] .spiral-wrap{border-color:var(--border);box-shadow:0 10px 30px -10px rgba(0,0,0,0.5);}
+[data-theme="dark"] .upload-zone{background:linear-gradient(to bottom,#151e31,#0f1729);border-color:#334155;}
+[data-theme="dark"] .upload-zone:hover,[data-theme="dark"] .upload-zone.drag{background:linear-gradient(to bottom,#12203a,#151e31);border-color:var(--primary);}
+[data-theme="dark"] .rule-inp{background:#0f1729;border-color:#334155;color:var(--text-dark);}
+[data-theme="dark"] .rule-inp:focus{background:#151e31;border-color:var(--primary);}
+[data-theme="dark"] .tbl th{background:rgba(15,23,41,0.9);}
+[data-theme="dark"] .tbl td{border-bottom-color:rgba(51,65,85,0.5);}
+[data-theme="dark"] .tbl tr:hover td{background:rgba(30,41,59,0.5);}
+[data-theme="dark"] .tbl tr.pay-row td{background:rgba(30,41,59,0.3);}
+[data-theme="dark"] .alert-box.d{background:rgba(239,68,68,0.10);border-color:rgba(239,68,68,0.35);}
+[data-theme="dark"] .alert-box.w{background:rgba(245,158,11,0.10);border-color:rgba(245,158,11,0.35);}
+[data-theme="dark"] .alert-box.s{background:rgba(16,185,129,0.10);border-color:rgba(16,185,129,0.35);}
+[data-theme="dark"] .metrics-intro{background:rgba(59,130,246,0.10);border-color:rgba(59,130,246,0.3);color:#93c5fd;}
+[data-theme="dark"] .metrics-intro strong{color:#bfdbfe;}
+[data-theme="dark"] .metric-help{background:#334155;color:#94a3b8;}
+[data-theme="dark"] .metric-action.ok{background:rgba(16,185,129,0.12);color:#6ee7b7;}
+[data-theme="dark"] .metric-action.warn{background:rgba(245,158,11,0.12);color:#fcd34d;}
+[data-theme="dark"] .metric-action.bad{background:rgba(239,68,68,0.12);color:#fca5a5;}
+[data-theme="dark"] .fcost-box{background:rgba(249,115,22,0.10);border-color:rgba(249,115,22,0.3);}
+[data-theme="dark"] .fcost-net{border-top-color:rgba(249,115,22,0.3);}
+[data-theme="dark"] .fcost-head{color:#fdba74;}
+[data-theme="dark"] .fcost-note{color:#fed7aa;}
+[data-theme="dark"] .howto-box{background:rgba(245,158,11,0.10);border-color:rgba(245,158,11,0.3);color:#fcd34d;}
+[data-theme="dark"] .howto-box .hd{color:#fde68a;}
+[data-theme="dark"] .lg-g{background:rgba(16,185,129,0.10);} [data-theme="dark"] .lg-g .t{color:#6ee7b7;} [data-theme="dark"] .lg-g .b{color:#a7f3d0;}
+[data-theme="dark"] .lg-y{background:rgba(245,158,11,0.10);} [data-theme="dark"] .lg-y .t{color:#fcd34d;} [data-theme="dark"] .lg-y .b{color:#fde68a;}
+[data-theme="dark"] .lg-r{background:rgba(239,68,68,0.10);} [data-theme="dark"] .lg-r .t{color:#fca5a5;} [data-theme="dark"] .lg-r .b{color:#fecaca;}
+[data-theme="dark"] .spiral-info{background:rgba(148,163,184,0.08);}
+[data-theme="dark"] .gauges-scroll::-webkit-scrollbar-thumb{background:#334155;}
+
+/* ===== Mobil uyum ===== */
+@media (max-width: 640px){
+  .app{padding:16px 12px;}
+  .topbar{flex-wrap:wrap;gap:10px;padding:14px 16px;top:8px;}
+  .topbar h1{font-size:19px;}
+  .tabs{display:flex;overflow-x:auto;width:100%;-webkit-overflow-scrolling:touch;}
+  .tab{padding:9px 16px;white-space:nowrap;flex-shrink:0;}
+  .metric-value{font-size:30px;}
+  .gauge-card{flex:0 0 280px;}
+  .net-box,.chart-box,.fcard{padding:18px;border-radius:18px;}
+}
 </style>
 <script>
 function go(t){
@@ -188,10 +281,18 @@ window.go=go;
 </head>
 <body>
 <div class="app">
-  <div class="topbar"><h1>Finansal Kontrol Paneli</h1><span class="topbar-date" id="todayLbl"></span></div>
+  <div class="topbar">
+    <h1>Finansal Kontrol Paneli</h1>
+    <div class="topbar-right">
+      <span class="topbar-date" id="todayLbl"></span>
+      <button class="icon-btn" id="exportBtn" title="Excel raporu indir" onclick="window.exportXlsx()">⬇️</button>
+      <button class="icon-btn" id="themeBtn" title="Açık / koyu tema" onclick="window.toggleTheme()">🌙</button>
+    </div>
+  </div>
   <div class="status-bar">
     <span class="pill" id="pill-alacak">Alıcı: yüklenmedi</span>
     <span class="pill" id="pill-borc">Satıcı: yüklenmedi</span>
+    <span class="pill" id="pill-save" style="display:none"></span>
   </div>
   <div class="tabs">
     <div class="tab on" onclick="window.go('ozet')">Özet</div>
@@ -220,31 +321,31 @@ window.go=go;
     <div class="net-box" style="padding:0;overflow:hidden;margin-bottom:16px">
       <table style="width:100%;border-collapse:collapse;font-size:14px">
         <thead>
-          <tr style="background:#f8fafc">
-            <th style="padding:12px 16px;text-align:left;font-size:12px;font-weight:700;color:#64748b;border-bottom:1px solid #e2e8f0;text-transform:uppercase;">Kalem</th>
-            <th style="padding:12px 16px;text-align:right;font-size:12px;font-weight:700;color:#64748b;border-bottom:1px solid #e2e8f0;text-transform:uppercase;">Toplam</th>
-            <th style="padding:12px 16px;text-align:right;font-size:12px;font-weight:700;color:#64748b;border-bottom:1px solid #e2e8f0;text-transform:uppercase;">Gecikmiş</th>
-            <th style="padding:12px 16px;text-align:right;font-size:12px;font-weight:700;color:#64748b;border-bottom:1px solid #e2e8f0;text-transform:uppercase;">7 Günde</th>
+          <tr class="oz-thead">
+            <th class="oz-th l">Kalem</th>
+            <th class="oz-th">Toplam</th>
+            <th class="oz-th">Gecikmiş</th>
+            <th class="oz-th">7 Günde</th>
           </tr>
         </thead>
         <tbody>
-          <tr id="oztr-alacak" style="border-bottom:1px solid #f1f5f9">
-            <td style="padding:14px 16px;font-weight:600;color:#10b981">↑ Alacak</td>
-            <td id="ozt-a-total" style="padding:14px 16px;text-align:right;font-weight:700;color:#0f172a">—</td>
-            <td id="ozt-a-gec"   style="padding:14px 16px;text-align:right;color:#ef4444;font-weight:500">—</td>
-            <td id="ozt-a-yak"   style="padding:14px 16px;text-align:right;color:#f59e0b;font-weight:500">—</td>
+          <tr id="oztr-alacak" class="oz-row">
+            <td class="oz-td l" style="font-weight:600;color:#10b981">↑ Alacak</td>
+            <td id="ozt-a-total" class="oz-td" style="font-weight:700">—</td>
+            <td id="ozt-a-gec"   class="oz-td" style="color:#ef4444;font-weight:500">—</td>
+            <td id="ozt-a-yak"   class="oz-td" style="color:#f59e0b;font-weight:500">—</td>
           </tr>
-          <tr id="oztr-borc" style="border-bottom:1px solid #f1f5f9">
-            <td style="padding:14px 16px;font-weight:600;color:#ef4444">↓ Borç</td>
-            <td id="ozt-b-total" style="padding:14px 16px;text-align:right;font-weight:700;color:#0f172a">—</td>
-            <td id="ozt-b-gec"   style="padding:14px 16px;text-align:right;color:#ef4444;font-weight:500">—</td>
-            <td id="ozt-b-yak"   style="padding:14px 16px;text-align:right;color:#f59e0b;font-weight:500">—</td>
+          <tr id="oztr-borc" class="oz-row">
+            <td class="oz-td l" style="font-weight:600;color:#ef4444">↓ Borç</td>
+            <td id="ozt-b-total" class="oz-td" style="font-weight:700">—</td>
+            <td id="ozt-b-gec"   class="oz-td" style="color:#ef4444;font-weight:500">—</td>
+            <td id="ozt-b-yak"   class="oz-td" style="color:#f59e0b;font-weight:500">—</td>
           </tr>
-          <tr style="background:#f8fafc">
-            <td style="padding:14px 16px;font-weight:700;color:#0f172a">Net</td>
-            <td id="ozt-net"     style="padding:14px 16px;text-align:right;font-weight:800;font-size:16px">—</td>
-            <td id="ozt-net-gec" style="padding:14px 16px;text-align:right;font-weight:700">—</td>
-            <td id="ozt-net-yak" style="padding:14px 16px;text-align:right;font-weight:700">—</td>
+          <tr class="oz-net">
+            <td class="oz-td l" style="font-weight:700">Net</td>
+            <td id="ozt-net"     class="oz-td" style="font-weight:800;font-size:16px">—</td>
+            <td id="ozt-net-gec" class="oz-td" style="font-weight:700">—</td>
+            <td id="ozt-net-yak" class="oz-td" style="font-weight:700">—</td>
           </tr>
         </tbody>
       </table>
@@ -294,32 +395,34 @@ window.go=go;
   <!-- ALACAKLAR -->
   <div class="pane" id="pane-alacak">
     <div class="sec-title">Alıcılar — açık alacaklar</div>
+    <input class="search-inp" id="search-alacak" type="search" placeholder="🔍 Firma ara..." oninput="window.filterList('alacak', this.value)">
     <div id="list-alacak"><div class="empty">Veri sekmesinden Excel yükleyin</div></div>
   </div>
 
   <!-- BORÇLAR -->
   <div class="pane" id="pane-borc">
     <div class="sec-title">Satıcılar — açık borçlar</div>
+    <input class="search-inp" id="search-borc" type="search" placeholder="🔍 Firma ara..." oninput="window.filterList('borc', this.value)">
     <div id="list-borc"><div class="empty">Veri sekmesinden Excel yükleyin</div></div>
   </div>
 
   <!-- VERİ -->
   <div class="pane" id="pane-veri">
     <div class="sec-title">Alıcı verisi — 120 hesabı</div>
-    <div class="upload-zone" onclick="document.getElementById('f-a').click()">
-      <p id="lbl-a">📂 Excel dosyaları seç (birden fazla seçilebilir)</p>
-      <div class="hint">10 adet alıcı xlsx — tümünü aynı anda seçin</div>
+    <div class="upload-zone" id="zone-a" onclick="document.getElementById('f-a').click()">
+      <p id="lbl-a">📂 Excel dosyaları seç veya buraya sürükle</p>
+      <div class="hint">10 adet alıcı xlsx — tümünü aynı anda seçin veya sürükleyip bırakın</div>
       <input type="file" id="f-a" accept=".xlsx,.xls" multiple onchange="window.loadFile(event,'alacak')">
     </div>
     <div class="sec-title">Satıcı verisi — 320 hesabı</div>
-    <div class="upload-zone" onclick="document.getElementById('f-b').click()">
-      <p id="lbl-b">📂 Excel dosyaları seç (birden fazla seçilebilir)</p>
-      <div class="hint">3 adet satıcı xlsx — tümünü aynı anda seçin</div>
+    <div class="upload-zone" id="zone-b" onclick="document.getElementById('f-b').click()">
+      <p id="lbl-b">📂 Excel dosyaları seç veya buraya sürükle</p>
+      <div class="hint">3 adet satıcı xlsx — tümünü aynı anda seçin veya sürükleyip bırakın</div>
       <input type="file" id="f-b" accept=".xlsx,.xls" multiple onchange="window.loadFile(event,'borc')">
     </div>
     <hr class="divider">
     <div class="sec-title">Firma kuralları: vade ve kâr marjı</div>
-    <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:14px 18px;margin-bottom:12px;font-size:13px;color:#1e40af;line-height:1.6">
+    <div class="metrics-intro" style="border-radius:12px;margin-bottom:12px;font-size:13px">
       <strong>Neden bu iki bilgi?</strong><br>
       <strong>Vade (gün):</strong> Bu firmaya kestiğiniz fatura kaç günde ödenmeli? (sözleşmedeki süre)<br>
       <strong>Kâr marjı (%):</strong> Bu firmaya yaptığınız satıştan ne kadar kazanıyorsunuz?<br>
@@ -372,6 +475,7 @@ function harvardCost(gecikmeGun){
   return 30.71 + (gecikmeGun - 120) * 0.10;
 }
 const charts = {};
+const FILTER = { alacak:'', borc:'' };
 
 function serial2date(v){
   if(v instanceof Date) return new Date(v);
@@ -408,7 +512,9 @@ function mlbl(m){ return MLBL[parseInt(m.split('-')[1])-1]+' '+m.split('-')[0]; 
 
 // Excel yükleme — muavin defteri formatı (header satırı 3. index'te, firma adı 2. satır 3. sütunda)
 function loadFile(e, tip){
-  const files = Array.from(e.target.files || []);
+  loadFiles(Array.from(e.target.files || []), tip);
+}
+function loadFiles(files, tip){
   if(!files.length) return;
   const lbl = tip==='alacak' ? 'lbl-a' : 'lbl-b';
   document.getElementById(lbl).textContent = 'Okunuyor...';
@@ -420,8 +526,27 @@ function loadFile(e, tip){
   let loaded = 0;
   let skipped = 0;
 
+  const finish = () => {
+    const total = Object.keys(S.raw[tip]).length;
+    let msg = '✓ ' + total + ' firma yüklendi';
+    if(skipped > 0) msg += ' (' + skipped + ' sayfa atlandı — format uyumsuz)';
+    document.getElementById(lbl).textContent = msg;
+    const pill = document.getElementById('pill-' + tip);
+    pill.textContent = (tip==='alacak' ? 'Alıcı' : 'Satıcı') + ': ' + total + ' firma';
+    pill.classList.toggle('ok', total > 0);
+    renderRules();
+    saveState();
+    // Veri yüklenince otomatik hesapla
+    if(total > 0) calc();
+  };
+
   files.forEach(file => {
     const rd = new FileReader();
+    rd.onerror = () => {
+      skipped++;
+      done++;
+      if(done === files.length) finish();
+    };
     rd.onload = ev => {
       try {
         const wb = XLSX.read(ev.target.result, {type:'array', cellDates:false});
@@ -479,21 +604,114 @@ function loadFile(e, tip){
       }
 
       done++;
-      if(done === files.length){
-        const total = Object.keys(S.raw[tip]).length;
-        let msg = '✓ ' + total + ' firma yüklendi';
-        if(skipped > 0) msg += ' (' + skipped + ' sayfa atlandı — format uyumsuz)';
-        document.getElementById(lbl).textContent = msg;
-        const pill = document.getElementById('pill-' + tip);
-        pill.textContent = (tip==='alacak' ? 'Alıcı' : 'Satıcı') + ': ' + total + ' firma';
-        pill.classList.add('ok');
-        renderRules();
-        // Veri yüklenince otomatik hesapla
-        if(total > 0) calc();
-      }
+      if(done === files.length) finish();
     };
     rd.readAsArrayBuffer(file);
   });
+}
+
+// Sürükle-bırak desteği
+function bindDrop(zoneId, tip){
+  const z = document.getElementById(zoneId);
+  if(!z) return;
+  ['dragenter','dragover'].forEach(ev => z.addEventListener(ev, e => {
+    e.preventDefault(); z.classList.add('drag');
+  }));
+  ['dragleave','drop'].forEach(ev => z.addEventListener(ev, e => {
+    e.preventDefault(); z.classList.remove('drag');
+  }));
+  z.addEventListener('drop', e => {
+    const files = Array.from(e.dataTransfer.files || []).filter(f => /\.(xlsx|xls)$/i.test(f.name));
+    if(files.length) loadFiles(files, tip);
+  });
+}
+
+// === localStorage kalıcılığı ===
+const STORE_KEY = 'fkp7';
+function saveState(){
+  try{
+    const pack = t => Object.fromEntries(Object.entries(S.raw[t]).map(([k,f]) => [k, {
+      name: f.name, fullName: f.fullName, sn: f.sn,
+      txs: f.txs.map(x => ({d: x.d.getTime(), b: x.b, a: x.a, desc: x.desc}))
+    }]));
+    localStorage.setItem(STORE_KEY, JSON.stringify({
+      alacak: pack('alacak'), borc: pack('borc'), rules: S.rules, ts: Date.now()
+    }));
+    const pill = document.getElementById('pill-save');
+    pill.style.display = '';
+    pill.classList.add('ok');
+    pill.textContent = '💾 Otomatik kaydedildi ' + new Date().toLocaleTimeString('tr-TR', {hour:'2-digit', minute:'2-digit'});
+  }catch(err){ console.warn('Kaydedilemedi (veri çok büyük olabilir)', err); }
+}
+function restoreState(){
+  try{
+    const j = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+    if(!j) return false;
+    ['alacak','borc'].forEach(t => {
+      Object.entries(j[t] || {}).forEach(([k,f]) => {
+        S.raw[t][k] = {
+          name: f.name, fullName: f.fullName, sn: f.sn,
+          txs: f.txs.map(x => ({d: new Date(x.d), b: x.b, a: x.a, desc: x.desc}))
+        };
+      });
+    });
+    S.rules = j.rules || {};
+    if(j.ts){
+      const pill = document.getElementById('pill-save');
+      pill.style.display = '';
+      pill.classList.add('ok');
+      pill.textContent = '💾 Kayıttan yüklendi (' + new Date(j.ts).toLocaleDateString('tr-TR') + ')';
+    }
+    return Object.keys(S.raw.alacak).length + Object.keys(S.raw.borc).length > 0;
+  }catch(err){ console.warn('Kayıt okunamadı', err); return false; }
+}
+
+// === Excel rapor dışa aktarma ===
+function exportXlsx(){
+  const ar = Object.values(S.res.alacak), br = Object.values(S.res.borc);
+  if(!ar.length && !br.length){ alert('Önce Veri sekmesinden Excel yükleyip hesaplayın.'); return; }
+  const wb = XLSX.utils.book_new();
+  const num = v => Math.round((v || 0) * 100) / 100;
+
+  const sum = [['Firma','Tip','Açık Toplam','Gecikmiş','7 Günde Vadesi Gelen','Vade (gün)','Kâr Marjı %','Finansal Maliyet','Beklenen Kâr','Net Durum']];
+  ar.forEach(r => sum.push([r.name,'Alacak',num(r.total),num(r.gec),num(r.yak),r.vade,r.kar,num(r.finansalMaliyet),num(r.beklenenKar),num(r.netDurum)]));
+  br.forEach(r => sum.push([r.name,'Borç',num(r.total),num(r.gec),num(r.yak),r.vade,'','','','']));
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(sum), 'Özet');
+
+  const inv = [['Firma','Tip','Fatura Tarihi','Vade Tarihi','Kalan Tutar','Gecikme (gün)','Açıklama']];
+  const addInv = (rs, tip) => rs.forEach(r => r.open.forEach(i =>
+    inv.push([r.name, tip, i.d.toLocaleDateString('tr-TR'), i.vd ? i.vd.toLocaleDateString('tr-TR') : '', num(i.rem), i.gf < 0 ? -i.gf : 0, i.desc || ''])));
+  addInv(ar, 'Alacak'); addInv(br, 'Borç');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(inv), 'Açık Faturalar');
+
+  if(S.metrics && S.metrics.dso !== undefined){
+    const m = S.metrics;
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([
+      ['Metrik','Değer'],
+      ['Tahsilat Başarısı (CEI) %', num(m.cei)],
+      ['Tahsilat Gecikmesi (DSO) gün', num(m.dso)],
+      ['Sermaye Devir Hızı (yıllık)', num(m.devirHizi)],
+      ['Ortalama Tahsil Süresi (gün)', num(m.ortTahsilSure)],
+      ['Dönem Toplam Fatura', num(m.toplamFatura)],
+      ['Dönem Toplam Tahsilat', num(m.toplamTahsilat)]
+    ]), 'Metrikler');
+  }
+  XLSX.writeFile(wb, 'finansal_rapor_' + new Date().toISOString().slice(0,10) + '.xlsx');
+}
+
+// === Tema değiştirici ===
+function isDark(){ return document.documentElement.dataset.theme === 'dark'; }
+function toggleTheme(){
+  const el = document.documentElement;
+  const wasDark = isDark();
+  if(wasDark) delete el.dataset.theme; else el.dataset.theme = 'dark';
+  try{ localStorage.setItem('fkp7_theme', wasDark ? 'light' : 'dark'); }catch(err){}
+  document.getElementById('themeBtn').textContent = wasDark ? '🌙' : '☀️';
+  // Canvas ve grafikleri yeni temayla yeniden çiz
+  if(Object.keys(S.res.alacak).length || Object.keys(S.res.borc).length){
+    renderAll();
+    renderCharts();
+  }
 }
 
 // DSO ve CEI hesaplaması — makaledeki formüllere göre
@@ -630,6 +848,7 @@ function calc(){
   computeMetrics();
   renderAll();
   renderCharts();
+  saveState();
 }
 
 function renderRules(){
@@ -675,7 +894,7 @@ function renderFCard(r, tip){
 
     costBox = `
       <div class="fcost-box">
-        <div style="font-size:11px;font-weight:800;color:#9a3412;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px">💰 Bu müşteriden gerçek kazancınız</div>
+        <div class="fcost-head">💰 Bu müşteriden gerçek kazancınız</div>
         <div class="fcost-row">
           <span class="fcost-label">Bekliyordunuz (kâr marjı %${r.kar})</span>
           <span class="fcost-value ok">+${T(r.beklenenKar)}</span>
@@ -688,7 +907,7 @@ function renderFCard(r, tip){
           <span class="fcost-label" style="font-weight:800">${netLabel}</span>
           <span class="fcost-value ${netCls}" style="font-size:16px">${r.netDurum >= 0 ? '+' : ''}${T(r.netDurum)}</span>
         </div>
-        <div style="font-size:11px;color:#78350f;margin-top:6px;line-height:1.5;font-style:italic">${sonucCumle}</div>
+        <div class="fcost-note">${sonucCumle}</div>
       </div>`;
   }
 
@@ -743,11 +962,15 @@ function drawGaugeArc(canvas, tahPct, alaPct){
     ctx.fill();
   }
 
+  const thm = isDark()
+    ? { base:'#233047', needle:'#e2e8f0', hub:'#151e31' }
+    : { base:'#f1f5f9', needle:'#0f172a', hub:'#ffffff' };
+
   ctx.beginPath();
   ctx.arc(cx, cy, R, Math.PI, Math.PI * 2, false);
   ctx.arc(cx, cy, ri, Math.PI * 2, Math.PI, true);
   ctx.closePath();
-  ctx.fillStyle = '#f1f5f9';
+  ctx.fillStyle = thm.base;
   ctx.fill();
 
   if(tP > 0.001) donut(Math.PI, tahEnd, '#10b981');
@@ -759,18 +982,18 @@ function drawGaugeArc(canvas, tahPct, alaPct){
   ctx.beginPath();
   ctx.moveTo(cx, cy);
   ctx.lineTo(cx + nLen * Math.cos(needleA), cy + nLen * Math.sin(needleA));
-  ctx.strokeStyle = '#0f172a';
+  ctx.strokeStyle = thm.needle;
   ctx.lineWidth = 4;
   ctx.lineCap = 'round';
   ctx.stroke();
 
   ctx.beginPath();
   ctx.arc(cx, cy, 8, 0, Math.PI * 2);
-  ctx.fillStyle = '#0f172a';
+  ctx.fillStyle = thm.needle;
   ctx.fill();
   ctx.beginPath();
   ctx.arc(cx, cy, 3, 0, Math.PI * 2);
-  ctx.fillStyle = '#ffffff';
+  ctx.fillStyle = thm.hub;
   ctx.fill();
 }
 
@@ -911,8 +1134,8 @@ function renderSpiral(){
     <div class="spiral-wrap">
       <div class="chart-box-title">Açık Alacak Risk Haritası</div>
 
-      <div style="background:linear-gradient(to right,#fef3c7,#fed7aa);border:1px solid #fcd34d;border-radius:12px;padding:14px 18px;margin-bottom:16px;font-size:13px;color:#78350f;line-height:1.6">
-        <strong style="display:block;margin-bottom:6px;color:#7c2d12">📍 Bu grafik nasıl okunur?</strong>
+      <div class="howto-box">
+        <strong class="hd">📍 Bu grafik nasıl okunur?</strong>
         Her <strong>yuvarlak nokta</strong> bir açık faturadır. Konumu üç şey söyler:<br>
         • <strong>Saatin yönüne doğru ne kadar gidiyor</strong> = vadesi geçeli kaç gün oldu (12'den başlayıp saat yönünde döner)<br>
         • <strong>Merkezden ne kadar uzakta</strong> = fatura ne kadar büyük (uzak = büyük tutar)<br>
@@ -924,17 +1147,17 @@ function renderSpiral(){
       </div>
 
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:16px">
-        <div style="background:#ecfdf5;border-left:3px solid #10b981;padding:10px 14px;border-radius:8px;font-size:12px">
-          <div style="font-weight:800;color:#047857;margin-bottom:2px">🟢 Yeşil = Sorun yok</div>
-          <div style="color:#065f46">Vadesinde veya az gecikmiş, kârınızı korunuyor.</div>
+        <div class="lg lg-g">
+          <div class="t">🟢 Yeşil = Sorun yok</div>
+          <div class="b">Vadesinde veya az gecikmiş, kârınız korunuyor.</div>
         </div>
-        <div style="background:#fffbeb;border-left:3px solid #f59e0b;padding:10px 14px;border-radius:8px;font-size:12px">
-          <div style="font-weight:800;color:#b45309;margin-bottom:2px">🟡 Sarı = Kâr aşınıyor</div>
-          <div style="color:#78350f">Gecikme uzadı, kârınızın yarısından fazlası finansal maliyete gidiyor.</div>
+        <div class="lg lg-y">
+          <div class="t">🟡 Sarı = Kâr aşınıyor</div>
+          <div class="b">Gecikme uzadı, kârınızın yarısından fazlası finansal maliyete gidiyor.</div>
         </div>
-        <div style="background:#fef2f2;border-left:3px solid #ef4444;padding:10px 14px;border-radius:8px;font-size:12px">
-          <div style="font-weight:800;color:#b91c1c;margin-bottom:2px">🔴 Kırmızı = ZARAR</div>
-          <div style="color:#7f1d1d">Bu faturadan zarar ediyorsunuz — finansal maliyet kârı geçti.</div>
+        <div class="lg lg-r">
+          <div class="t">🔴 Kırmızı = ZARAR</div>
+          <div class="b">Bu faturadan zarar ediyorsunuz — finansal maliyet kârı geçti.</div>
         </div>
       </div>
 
@@ -960,6 +1183,9 @@ function drawSpiral(noktalar){
   const W = canvas.width, H = canvas.height;
   const cx = W/2, cy = H/2;
   const Rmax = Math.min(W, H) / 2 - 75; // etiketler için boşluk
+  const thm = isDark()
+    ? { box:'#151e31', text:'#e2e8f0', dotStroke:'#151e31', center:'#e2e8f0', centerStroke:'#0b1220' }
+    : { box:'#ffffff', text:'#1e293b', dotStroke:'#ffffff', center:'#0f172a', centerStroke:'#ffffff' };
 
   // Eski tarayıcılar için roundRect polyfill
   if(!ctx.roundRect){
@@ -1050,7 +1276,7 @@ function drawSpiral(noktalar){
     const ly = cy + labelR * Math.sin(a);
 
     // Arka plan kutusu
-    ctx.fillStyle = '#fff';
+    ctx.fillStyle = thm.box;
     ctx.strokeStyle = b.stroke;
     ctx.lineWidth = 1.5;
     const txt = b.gun + ' gün geçti';
@@ -1061,7 +1287,7 @@ function drawSpiral(noktalar){
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = '#1e293b';
+    ctx.fillStyle = thm.text;
     ctx.font = 'bold 12px Inter, sans-serif';
     ctx.fillText(txt, lx, ly - 7);
     ctx.fillStyle = b.stroke;
@@ -1070,7 +1296,7 @@ function drawSpiral(noktalar){
   });
 
   // 0 gün etiketi (vadesinde) - saat 12 yönü
-  ctx.fillStyle = '#fff';
+  ctx.fillStyle = thm.box;
   ctx.strokeStyle = '#10b981';
   ctx.lineWidth = 1.5;
   const startTxt = 'Vadesinde';
@@ -1086,9 +1312,9 @@ function drawSpiral(noktalar){
   // Merkez nokta (bugün - başlangıç)
   ctx.beginPath();
   ctx.arc(cx, cy, 6, 0, Math.PI * 2);
-  ctx.fillStyle = '#0f172a';
+  ctx.fillStyle = thm.center;
   ctx.fill();
-  ctx.strokeStyle = '#fff';
+  ctx.strokeStyle = thm.centerStroke;
   ctx.lineWidth = 2;
   ctx.stroke();
 
@@ -1145,7 +1371,7 @@ function drawSpiral(noktalar){
     ctx.arc(x, y, noktaR, 0, Math.PI * 2);
     ctx.fillStyle = renk;
     ctx.fill();
-    ctx.strokeStyle = '#fff';
+    ctx.strokeStyle = thm.dotStroke;
     ctx.lineWidth = 1.5;
     ctx.stroke();
 
@@ -1196,6 +1422,22 @@ function drawSpiral(noktalar){
   };
 }
 
+function renderList(tip){
+  const q = (FILTER[tip] || '').toLowerCase();
+  const rs = Object.values(S.res[tip]).sort((a,b)=>b.gec-a.gec)
+    .filter(r => !q || r.name.toLowerCase().includes(q) || (r.fullName||'').toLowerCase().includes(q));
+  const el = document.getElementById(tip==='alacak' ? 'list-alacak' : 'list-borc');
+  const emptyMsg = Object.keys(S.res[tip]).length
+    ? 'Aramayla eşleşen firma yok'
+    : (tip==='alacak' ? 'Alıcı verisi yüklenmedi' : 'Satıcı verisi yüklenmedi');
+  el.innerHTML = rs.length ? rs.map(r=>renderFCard(r,tip)).join('') : '<div class="empty">'+emptyMsg+'</div>';
+}
+
+function filterList(tip, q){
+  FILTER[tip] = q;
+  renderList(tip);
+}
+
 function renderAll(){
   renderMetrics();
   renderSpiral();
@@ -1203,8 +1445,8 @@ function renderAll(){
   const ar = Object.values(S.res.alacak).sort((a,b)=>b.gec-a.gec);
   const br = Object.values(S.res.borc).sort((a,b)=>b.gec-a.gec);
 
-  document.getElementById('list-alacak').innerHTML = ar.length ? ar.map(r=>renderFCard(r,'alacak')).join('') : '<div class="empty">Alıcı verisi yüklenmedi</div>';
-  document.getElementById('list-borc').innerHTML   = br.length ? br.map(r=>renderFCard(r,'borc')).join('') : '<div class="empty">Satıcı verisi yüklenmedi</div>';
+  renderList('alacak');
+  renderList('borc');
 
   const totA=ar.reduce((s,r)=>s+r.total,0), totB=br.reduce((s,r)=>s+r.total,0);
   const net=totA-totB;
@@ -1460,7 +1702,8 @@ function renderCharts(){
   if(typeof Chart === 'undefined'){ console.error('Chart.js yüklenmedi.'); return; }
   const ar=Object.values(S.res.alacak), br=Object.values(S.res.borc);
   if(!ar.length && !br.length) return; // hesaplama yapılmadıysa çık
-  const gridC='rgba(0,0,0,0.04)', textC='#64748b';
+  const gridC = isDark() ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)';
+  const textC = isDark() ? '#94a3b8' : '#64748b';
 
   const sumPay = r => Object.values(r.pay_m||{}).reduce((s,v)=>s+v,0);
   const sumInv = r => Object.values(r.inv_m||{}).reduce((s,v)=>s+v,0);
@@ -1592,9 +1835,15 @@ function resetAll(){
   S.rules = {};
   S.metrics = {};
   MONTHS = [];
+  FILTER.alacak = ''; FILTER.borc = '';
+  try{ localStorage.removeItem(STORE_KEY); }catch(err){}
+  const pillS = document.getElementById('pill-save');
+  pillS.style.display = 'none'; pillS.classList.remove('ok');
+  document.getElementById('search-alacak').value = '';
+  document.getElementById('search-borc').value = '';
   ['c-g1','c-g2','c-g3','c-g4'].forEach(dc);
-  document.getElementById('lbl-a').textContent = '📂 Excel dosyaları seç (birden fazla seçilebilir)';
-  document.getElementById('lbl-b').textContent = '📂 Excel dosyaları seç (birden fazla seçilebilir)';
+  document.getElementById('lbl-a').textContent = '📂 Excel dosyaları seç veya buraya sürükle';
+  document.getElementById('lbl-b').textContent = '📂 Excel dosyaları seç veya buraya sürükle';
   document.getElementById('f-a').value = '';
   document.getElementById('f-b').value = '';
   const pillA = document.getElementById('pill-alacak');
@@ -1620,6 +1869,29 @@ window.loadFile = loadFile;
 window.calc = calc;
 window.resetAll = resetAll;
 window.renderRules = renderRules;
+window.exportXlsx = exportXlsx;
+window.toggleTheme = toggleTheme;
+window.filterList = filterList;
+
+// === Başlangıç ===
+bindDrop('zone-a', 'alacak');
+bindDrop('zone-b', 'borc');
+document.getElementById('themeBtn').textContent = isDark() ? '☀️' : '🌙';
+
+// Kayıtlı veri varsa geri yükle ve hesapla
+if(restoreState()){
+  ['alacak','borc'].forEach(tip => {
+    const total = Object.keys(S.raw[tip]).length;
+    if(total > 0){
+      const pill = document.getElementById('pill-' + tip);
+      pill.textContent = (tip==='alacak' ? 'Alıcı' : 'Satıcı') + ': ' + total + ' firma';
+      pill.classList.add('ok');
+      document.getElementById(tip==='alacak' ? 'lbl-a' : 'lbl-b').textContent = '✓ ' + total + ' firma (kayıttan yüklendi)';
+    }
+  });
+  renderRules();
+  calc();
+}
 </script>
 </body>
 </html>
