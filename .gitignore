@@ -1,0 +1,8 @@
+# Gerçek şirket verileri ve çalışma belgeleri depoya girmez
+Firmalar/
+*.xlsx
+*.xls
+*.docx
+_dashboard.diff
+
+.claude/
