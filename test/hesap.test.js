@@ -56,11 +56,30 @@ test('CEI makaledeki örnekle aynı (%79,63)', () => {
   assert.equal(H.ceiTutarli(100, 100, 80, 90), false);
 });
 
-test('ödenmemiş gün makaledeki Ocak örneğiyle aynı (2,58 gün)', () => {
-  const r = calistir([
-    { d: g(2026, 1, 5), b: 3000000, a: 0 }, { d: g(2026, 1, 25), b: 0, a: 2750000 }
-  ], 'alacak');
-  yakin(r.metrik.odenmemisGun, 31 - 2750000 / 3000000 * 31);
+test('ödenmemiş gün makaledeki Ocak ve Şubat örnekleriyle aynı', () => {
+  const m = calistir([
+    { d: g(2026, 1, 5), b: 3000000, a: 0 }, { d: g(2026, 1, 25), b: 0, a: 2750000 },
+    { d: g(2026, 2, 5), b: 900000, a: 0 }, { d: g(2026, 2, 25), b: 0, a: 800000 }
+  ], 'alacak').metrik;
+  yakin(m.odenmemisAylar[0].odenmemis, 2.59, 0.01);
+  yakin(m.odenmemisAylar[1].devreden, 250000);
+  yakin(m.odenmemisGun, 8.53, 0.01);
+  yakin(m.odenmemisAylar[1].kalan, 350000);
+});
+
+test('ödenmemiş gün: devir taşınır, satışsız ayda da hesaplanır, fazla tahsilat eksiye düşürmez', () => {
+  const m = calistir([
+    { d: g(2026, 1, 1), b: 1000, a: 0, isOpening: true }, { d: g(2026, 1, 20), b: 0, a: 500 }
+  ], 'alacak').metrik;
+  yakin(m.odenmemisGun, 15.5);
+  const [x, y] = H.odenmemisGunler([{ gun: 31, satis: 100, tahsilat: 150 }, { gun: 28, satis: 100, tahsilat: 0 }], 0);
+  assert.deepEqual([x.odenmemis, x.kalan, y.odenmemis, y.kalan], [0, -50, 28, 50]);
+});
+
+test('Makul Açı uzun gecikmeye tepki verir', () => {
+  const r = calistir([1, 2, 3].map(a => ({ d: g(2026, a, 1), b: 1000, a: 0 })), 'alacak');
+  yakin(r.aci.deger, Math.atan2(100, 90) * 180 / Math.PI);
+  assert.ok(r.aci.deger < r.aci.referans);
 });
 
 test('FIFO en eski faturadan kapatır; iki taraf da doğru yönde çalışır', () => {

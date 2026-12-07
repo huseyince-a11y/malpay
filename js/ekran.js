@@ -130,11 +130,11 @@
       </div>
       <div class="pano-alt">
         <div><span>Ortalama vade</span><b>${Math.round(a.vade)} gün</b></div>
-        <div><span>Ödenmemiş gün</span><b>${varsa(odenmemis, v => ondalik(v) + ' gün')}</b></div>
+        <div><span>Ödenmemiş gün${m.var ? ` (${ayAdi(m.aylar[m.aylar.length - 1])})` : ''}</span><b>${varsa(odenmemis, v => ondalik(v) + ' gün')}</b></div>
         <div><span>Ortalama tahsil süresi</span><b>${varsa(sure, v => Math.round(v) + ' gün')}</b></div>
         <div><span>Gecikme olmasaydı açı</span><b>${Math.round(a.referans)}°</b></div>
       </div>
-      <p class="formul">Makul Açı = arctan(kâr marjı × 10 ÷ vade). Ödenmemiş gün vadeden uzunsa vade yerine o kullanılır.</p></article>`;
+      <p class="formul">Makul Açı = arctan(kâr marjı × 10 ÷ vade). Son ${m.var ? m.aylar.length : 3} ayın toplam ödenmemiş günü${m.var && m.donemOdenmemisGun !== null ? ` (${ondalik(m.donemOdenmemisGun)} gün)` : ''} vadeden uzunsa vade yerine o kullanılır.</p></article>`;
   }
 
   function metrikler(R) {
@@ -146,15 +146,18 @@
     const azIyi = (v, iyi, orta) => (v === null ? '' : v <= iyi ? 'iyi' : v <= orta ? 'dikkat' : 'kotu');
     const donem = `Dönem: ${m.aylar.map(ayAdi).join(', ')}.`;
     const dCei = cokIyi(m.cei, H.HEDEF.cei, 50), dDevir = cokIyi(m.devirHizi, 6, 3), dErozyon = azIyi(m.erozyon, 25, 60);
-    const dGun = azIyi(m.odenmemisGun === null ? null : m.odenmemisGun / m.gun, 0.1, 0.25);
+    const son = m.odenmemisAylar[m.odenmemisAylar.length - 1], onceki = m.odenmemisAylar[m.odenmemisAylar.length - 2];
+    const fark = onceki ? son.odenmemis / son.gun - onceki.odenmemis / onceki.gun : 0;
+    const yon = Math.abs(fark) < 0.01 ? 'Önceki aya yakın' : fark > 0 ? 'Önceki aya göre kötüleşti' : 'Önceki aya göre iyileşti';
     return `<div class="metrikler">
       ${kart('Tahsilat etkinliği (CEI)', varsa(m.cei, v => yuzde(v, 1)), dCei, 'Tahsil edilebilecek alacağın ne kadarı tahsil edildi?',
         m.ceiManuel && !m.ceiGecerli ? 'Ayarlara girdiğiniz CEI tutarları dosyalarla tutarsız, bu yüzden sonuç gösterilmiyor.'
           : { iyi: 'Mevcut takip yöntemini sürdürün.', dikkat: 'Vadesi geçen müşterilere düzenli hatırlatma yapın.', kotu: 'Yeni vadeli satıştan önce eski alacakları tahsil edin.' }[dCei],
         `(Dönem başı ${tl(m.BA)} + satış ${tl(m.AKS)} − dönem sonu ${tl(m.TASE)}) ÷ (dönem başı + satış − dönem sonu vadesi gelmemiş ${tl(m.CASE)}). ${donem} ${m.ceiManuel ? 'Dönem başı ve vadesi gelmemiş tutar ayarlardan alındı.' : 'Dönem başı tutar dosyalardan tahmin edildi.'}`)}
-      ${kart('Ödenmemiş gün', varsa(m.odenmemisGun, v => ondalik(v) + ' gün'), dGun, `${m.gun} günlük satışın kaç günlük kısmı tahsil edilemedi?`,
-        { iyi: 'Tahsilat satış hızına yetişiyor.', dikkat: 'Erken ödeme iskontosu düşünebilirsiniz.', kotu: 'Satışın önemli kısmı müşteride bekliyor.' }[dGun],
-        `${m.gun} − (tahsilat ${tl(m.tahsilat)} ÷ fatura ${tl(m.fatura)} × ${m.gun}). ${donem}`)}
+      ${kart('Ödenmemiş gün', ondalik(son.odenmemis) + ' gün', '', `${ayAdi(son.ay)} ayının ${son.gun} gününden kaçı tahsil edilemedi? Önceki aydan kalan alacak dahil.`,
+        onceki ? `${yon}: ${ayAdi(onceki.ay)} ${ondalik(onceki.odenmemis)} gündü.` : '',
+        'Ayın günü − tahsilat ÷ (önceki aydan kalan + satış) × ayın günü.<br>' + m.odenmemisAylar.map(a =>
+          `<br><b>${ayAdi(a.ay)}: ${ondalik(a.odenmemis)} gün</b><br>Önceki aydan ${a.devreden < 0 ? 'fazla tahsilat' : 'kalan'} ${tl(Math.abs(a.devreden))}, satış ${tl(a.satis)}, tahsilat ${tl(a.tahsilat)}`).join(''))}
       ${kart('Alacak devir hızı', varsa(m.devirHizi, v => ondalik(v) + ' kez'), dDevir, 'Alacağa bağlanan para yılda kaç kez geri dönüyor?',
         { iyi: 'Sermayeniz hızlı dönüyor.', dikkat: 'Vadeleri kısaltmak nakit kazandırır.', kotu: 'Sermayeniz uzun süre alacakta kalıyor.' }[dDevir],
         `Yıllığa çevrilmiş satış ÷ dönem başı ve sonu alacağın ortalaması. ${donem}`)}

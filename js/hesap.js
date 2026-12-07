@@ -235,6 +235,17 @@
   const ceiTutarli = (BA, AKS, TASE, CASE) =>
     BA >= 0 && CASE >= 0 && CASE <= TASE && TASE <= BA + AKS && BA + AKS - CASE > 0;
 
+  // Makaledeki yöntem: önceki aydan sarkan tutar ayın satışına eklenir, tahsilat bu toplama oranlanır.
+  function odenmemisGunler(aylar, devreden) {
+    return aylar.map(m => {
+      const taban = devreden + m.satis;
+      const oran = taban > 0 ? Math.min(Math.max(m.tahsilat / taban, 0), 1) : 1;
+      const sonuc = { ...m, devreden, odenmemis: m.gun - oran * m.gun, kalan: taban - m.tahsilat };
+      devreden = sonuc.kalan;
+      return sonuc;
+    });
+  }
+
   function metrikler(alicilar, ayar) {
     // Avans bakiyeli (bize borcu olmayan) müşteriler alacak performansına dahil edilmez.
     const ar = alicilar.filter(r => !r.avans);
@@ -248,6 +259,9 @@
     const tahsilat = topla(aylar, m => topla(ar, r => r.pay_m[m] || 0));
 
     const TASE = topla(ar, r => r.total);
+    const gunler = odenmemisGunler(aylar.map(m => ({
+      ay: m, gun: ayGun(m), satis: topla(ar, r => r.inv_m[m] || 0), tahsilat: topla(ar, r => r.pay_m[m] || 0)
+    })), TASE - fatura + tahsilat);
     const manuel = ayar.ceiBaslangic !== null && ayar.ceiDonemSonuCari !== null;
     const BA = manuel ? ayar.ceiBaslangic : Math.max(TASE - fatura + tahsilat, 0);
     const CASE = manuel ? ayar.ceiDonemSonuCari : topla(ar, r => r.yak + r.nor);
@@ -261,7 +275,10 @@
 
     return {
       var: true, haric, aylar, gun, fatura, tahsilat,
-      odenmemisGun: fatura > 0 ? Math.max(gun - tahsilat / fatura * gun, 0) : null,
+      odenmemisAylar: gunler,
+      odenmemisGun: gunler[gunler.length - 1].odenmemis,
+      // Aylık değer 31 günü geçemez; Makul Açı uzun gecikmeyi görebilsin diye dönemin tamamını kullanır.
+      donemOdenmemisGun: fatura > 0 ? Math.max(gun - tahsilat / fatura * gun, 0) : null,
       BA, AKS: fatura, TASE, CASE,
       cei: ceiGecerli ? Math.min(Math.max(ceiHam, 0), 100) : null,
       ceiManuel: manuel, ceiGecerli,
@@ -279,7 +296,7 @@
     if (!agirlik) return null;
     const vade = topla(ar, r => r.vade * r.total) / agirlik;
     const kar = topla(ar, r => r.kar * r.total) / agirlik;
-    const deger = aci(kar, Math.max(vade, m.odenmemisGun || 0));
+    const deger = aci(kar, Math.max(vade, m.donemOdenmemisGun || 0));
     const e = ayar.makulEsikler;
     const bolge = deger >= e.izleme ? 'guvenli' : deger >= e.risk ? 'izleme' : deger >= e.kritik ? 'risk' : 'kritik';
     return { deger, referans: aci(kar, vade), vade, kar, bolge };
@@ -336,6 +353,6 @@
     VARSAYILAN_KURAL, HEDEF, YAS_DILIMLERI,
     parseMoney, parseDate, tarihKontrol, gunFarki, ayAnahtari, sadelestir, devirMi, topla,
     hfmYuzde, maliyetYuzde, ayarlariDuzelt, kuraliDuzelt,
-    fifo, firmaHesapla, ceiHesapla, ceiTutarli, metrikler, makulAci, hesapla
+    fifo, firmaHesapla, ceiHesapla, ceiTutarli, odenmemisGunler, metrikler, makulAci, hesapla
   };
 });

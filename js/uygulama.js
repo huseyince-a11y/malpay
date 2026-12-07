@@ -156,7 +156,7 @@
       ['Borç', para(B.total), para(B.gec), para(B.yak), para(B.avans)],
       ['Net', para(A.total - B.total)], [],
       ...(R.aci ? [['Makul Açı (°)', para(R.aci.deger)]] : []),
-      ...(m.var ? [['CEI (%)', m.cei === null ? '' : para(m.cei)], ['Ödenmemiş gün', m.odenmemisGun === null ? '' : para(m.odenmemisGun)],
+      ...(m.var ? [['CEI (%)', m.cei === null ? '' : para(m.cei)], [`Ödenmemiş gün (${E.ayAdi(m.aylar[m.aylar.length - 1])})`, para(m.odenmemisGun)],
         ['Alacak devir hızı', m.devirHizi === null ? '' : para(m.devirHizi)], ['Kâr erozyonu (%)', m.erozyon === null ? '' : para(m.erozyon)]] : [])
     ], [22, 18, 18, 18, 18]);
     ekle('Firmalar', [

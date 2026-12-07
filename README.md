@@ -23,5 +23,6 @@ Testler: `node --test` (Node.js 18 veya üstü).
 
 - Ödemeler en eski faturadan başlayarak kapatılır (FIFO).
 - Muavinde yazılmayan önceki dönem devri, ilk satırın bakiyesinden bulunur. Devir bakiyeye girer, o ayın satışı sayılmaz.
+- Ödenmemiş gün makaledeki gibi ay ay hesaplanır: önceki aydan kalan alacak o ayın satışına eklenir. Makul Açı ise son üç ayın toplamını kullanır.
 - Avans bakiyeleri net duruma ve müşteri metriklerine katılmaz.
 - Gecikmeler, sağ üstteki hesap tarihine göre bulunur.
